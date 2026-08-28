@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "callMe",
-    "slug": "callMe",
+    "name": "Holla",
+    "slug": "holla",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -20,6 +20,14 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Holla at your friends."
+        }
+      ]
+    ]
   }
 }
