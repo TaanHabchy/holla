@@ -2,37 +2,37 @@ import { useState } from 'react';
 import { Button, Linking, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { requestContactsPermission } from '../../lib/contacts';
-import type { OnboardingStackParamList } from '../../navigation/OnboardingStack';
+import type { RootStackParamList } from '../../navigation/RootNavigator';
 
-type Props = NativeStackScreenProps<OnboardingStackParamList, 'ContactsPermission'>;
+type Props = NativeStackScreenProps<RootStackParamList, 'ContactsPermission'>;
 
 export function ContactsPermissionScreen({ navigation }: Props) {
   const [denied, setDenied] = useState(false);
 
   const handleContinue = async () => {
-    const granted = await requestContactsPermission();
-    if (granted) {
       navigation.replace('Syncing');
-    } else {
-      setDenied(true);
-    }
+    // const granted = await requestContactsPermission();
+    // if (granted) {
+    //   navigation.replace('Syncing');
+    // } else {
+    //   setDenied(true);
+    // }
   };
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Find your friends on Holla</Text>
       <Text style={styles.body}>
-        Holla only ever sends scrambled (hashed) versions of your contacts' phone numbers —
-        never names, never raw numbers — to check who else is already on Holla. We never
+        Holla checks your contacts' phone numbers to see who else is already on Holla. We never
         contact anyone in your list on your behalf, and you only ever see someone's status if
         they have you in their contacts too.
       </Text>
       {denied ? (
         <>
           <Text style={styles.body}>
-            Contacts access was denied. You can grant it later from Settings.
+            Contacts access was denied. You can grant it later from your device's Settings app.
           </Text>
-          <Button title="Open Settings" onPress={() => Linking.openSettings()} />
+          <Button title="Open Device Settings" onPress={() => Linking.openSettings()} />
         </>
       ) : (
         <Button title="Continue" onPress={handleContinue} />

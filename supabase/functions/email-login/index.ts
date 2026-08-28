@@ -4,16 +4,24 @@
 // Existing RLS policies are untouched by this and still fully apply once a
 // session exists; this only decides how cheaply a session gets issued.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { corsHeaders } from '../_shared/cors.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
 Deno.serve(async (req: Request) => {
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders });
+  }
+
   try {
     const body = await req.json().catch(() => null);
     const email = body?.email;
     if (typeof email !== 'string' || !email.includes('@')) {
-      return new Response(JSON.stringify({ error: 'Valid email required' }), { status: 400 });
+      return new Response(JSON.stringify({ error: 'Valid email required' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
@@ -35,10 +43,13 @@ Deno.serve(async (req: Request) => {
     if (!tokenHash || !verificationType) throw new Error('No token returned from generateLink');
 
     return new Response(JSON.stringify({ tokenHash, verificationType }), {
-      headers: { 'Content-Type': 'application/json' },
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (error) {
     console.error(error);
-    return new Response(JSON.stringify({ error: 'Internal error' }), { status: 500 });
+    return new Response(JSON.stringify({ error: 'Internal error' }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   }
 });

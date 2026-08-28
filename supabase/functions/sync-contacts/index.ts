@@ -3,6 +3,7 @@
 // which RLS deliberately never allows a normal client connection to do.
 // See /Users/sharbelhabchy/.claude/plans/i-want-to-create-zazzy-candy.md
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { corsHeaders } from '../_shared/cors.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -11,10 +12,17 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const MAX_NUMBERS = 2500;
 
 Deno.serve(async (req: Request) => {
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders });
+  }
+
   try {
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) {
-      return new Response(JSON.stringify({ error: 'Missing Authorization header' }), { status: 401 });
+      return new Response(JSON.stringify({ error: 'Missing Authorization header' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     // Verify the caller's JWT using the anon client (RLS-scoped, never used for writes below).
@@ -26,7 +34,10 @@ Deno.serve(async (req: Request) => {
       error: userError,
     } = await callerClient.auth.getUser();
     if (userError || !user) {
-      return new Response(JSON.stringify({ error: 'Invalid session' }), { status: 401 });
+      return new Response(JSON.stringify({ error: 'Invalid session' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
     const callerId = user.id;
 
@@ -35,6 +46,7 @@ Deno.serve(async (req: Request) => {
     if (!Array.isArray(phoneNumbers) || phoneNumbers.some((p) => typeof p !== 'string')) {
       return new Response(JSON.stringify({ error: 'phoneNumbers must be a string array' }), {
         status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
     const contactNumbers = (phoneNumbers as string[]).slice(0, MAX_NUMBERS);
@@ -63,6 +75,7 @@ Deno.serve(async (req: Request) => {
     if (!callerPhoneNumber) {
       return new Response(JSON.stringify({ error: 'Set your phone number before syncing contacts' }), {
         status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
@@ -137,10 +150,13 @@ Deno.serve(async (req: Request) => {
     }
 
     return new Response(JSON.stringify({ friends }), {
-      headers: { 'Content-Type': 'application/json' },
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (error) {
     console.error(error);
-    return new Response(JSON.stringify({ error: 'Internal error' }), { status: 500 });
+    return new Response(JSON.stringify({ error: 'Internal error' }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   }
 });

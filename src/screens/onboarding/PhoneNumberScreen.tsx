@@ -6,9 +6,9 @@ import { normalizeToE164 } from '../../lib/phone';
 import { refreshProfile } from '../../hooks/useSession';
 import { useSessionStore } from '../../state/sessionStore';
 import { DismissKeyboardView } from '../../components/DismissKeyboardView';
-import type { OnboardingStackParamList } from '../../navigation/OnboardingStack';
+import type { RootStackParamList } from '../../navigation/RootNavigator';
 
-type Props = NativeStackScreenProps<OnboardingStackParamList, 'PhoneNumber'>;
+type Props = NativeStackScreenProps<RootStackParamList, 'PhoneNumber'>;
 
 export function PhoneNumberScreen({ navigation }: Props) {
   const userId = useSessionStore((s) => s.session?.user.id);
