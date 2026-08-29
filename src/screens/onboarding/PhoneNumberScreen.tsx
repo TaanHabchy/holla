@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { ActivityIndicator, Button, StyleSheet, Text, TextInput } from 'react-native';
+import { StyleSheet, Text, TextInput } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { supabase } from '../../lib/supabase';
 import { normalizeToE164 } from '../../lib/phone';
 import { refreshProfile } from '../../hooks/useSession';
 import { useSessionStore } from '../../state/sessionStore';
 import { DismissKeyboardView } from '../../components/DismissKeyboardView';
+import { Button } from '../../components/Button';
 import type { RootStackParamList } from '../../navigation/RootNavigator';
+import { colors, radius, spacing, typography } from '../../theme/theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PhoneNumber'>;
 
@@ -47,6 +49,7 @@ export function PhoneNumberScreen({ navigation }: Props) {
       <TextInput
         style={styles.input}
         placeholder="+1 555 123 4567"
+        placeholderTextColor={colors.placeholder}
         keyboardType="phone-pad"
         returnKeyType="done"
         onSubmitEditing={handleSubmit}
@@ -55,15 +58,29 @@ export function PhoneNumberScreen({ navigation }: Props) {
         onChangeText={setRawNumber}
       />
       {error ? <Text style={styles.error}>{error}</Text> : null}
-      {loading ? <ActivityIndicator /> : <Button title="Continue" onPress={handleSubmit} />}
+      <Button title="Continue" onPress={handleSubmit} loading={loading} />
     </DismissKeyboardView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: 24, gap: 12 },
-  title: { fontSize: 22, fontWeight: '600' },
-  body: { fontSize: 14, color: '#666' },
-  input: { borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 12, fontSize: 16 },
-  error: { color: '#d33' },
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: spacing.xl,
+    gap: spacing.md,
+    backgroundColor: colors.background,
+  },
+  title: { ...typography.title, color: colors.text },
+  body: { fontSize: 14, color: colors.textSecondary, lineHeight: 20 },
+  input: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    fontSize: 16,
+    color: colors.text,
+  },
+  error: { color: colors.danger },
 });

@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { colors, spacing } from '../theme/theme';
 
 type Props = {
   title: string;
@@ -19,17 +20,18 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#fff',
-    padding: 24,
-    gap: 8,
+    backgroundColor: colors.background,
+    padding: spacing.xl,
+    gap: spacing.sm,
   },
   title: {
     fontSize: 20,
     fontWeight: '600',
+    color: colors.text,
   },
   subtitle: {
     fontSize: 14,
-    color: '#666',
+    color: colors.textSecondary,
     textAlign: 'center',
   },
 });

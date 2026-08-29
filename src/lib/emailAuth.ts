@@ -1,9 +1,5 @@
+import { api } from './api';
 import { supabase } from './supabase';
-
-type EmailLoginResponse = {
-  tokenHash: string;
-  verificationType: 'signup' | 'magiclink';
-};
 
 /**
  * Deliberately unverified sign-in: mints and immediately redeems a real
@@ -12,10 +8,7 @@ type EmailLoginResponse = {
  * friends-only test, not appropriate for a real launch.
  */
 export async function signInWithEmail(email: string): Promise<void> {
-  const { data, error } = await supabase.functions.invoke<EmailLoginResponse>('email-login', {
-    body: { email },
-  });
-  if (error || !data) throw error ?? new Error('No response from email-login');
+  const data = await api.emailLogin(email);
 
   const { error: verifyError } = await supabase.auth.verifyOtp({
     token_hash: data.tokenHash,

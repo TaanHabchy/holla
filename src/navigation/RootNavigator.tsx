@@ -1,5 +1,5 @@
 import { ActivityIndicator, View } from 'react-native';
-import { NavigationContainer, type LinkingOptions } from '@react-navigation/native';
+import { DarkTheme, NavigationContainer, type LinkingOptions, type Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import * as Linking from 'expo-linking';
 import { useSessionBootstrap } from '../hooks/useSession';
@@ -8,6 +8,19 @@ import { SettingsHeaderButton } from '../components/SettingsHeaderButton';
 import { EmailEntryScreen } from '../screens/auth/EmailEntryScreen';
 import { FriendListScreen } from '../screens/main/FriendListScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
+import { colors } from '../theme/theme';
+
+const navigationTheme: Theme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: colors.accent,
+    background: colors.background,
+    card: colors.surface,
+    text: colors.text,
+    border: colors.border,
+  },
+};
 
 // Contacts-based onboarding (PhoneNumberScreen, ContactsPermissionScreen,
 // SyncingScreen) is temporarily bypassed — sign-in goes straight to the
@@ -48,15 +61,22 @@ export function RootNavigator() {
 
   if (initializing) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator size="large" />
+      <View
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: colors.background,
+        }}
+      >
+        <ActivityIndicator size="large" color={colors.accent} />
       </View>
     );
   }
 
   return (
-    <NavigationContainer linking={linking}>
-      <Stack.Navigator>
+    <NavigationContainer linking={linking} theme={navigationTheme}>
+      <Stack.Navigator screenOptions={{ headerTitleStyle: { fontWeight: '700' } }}>
         {!session ? (
           <Stack.Screen name="EmailEntry" component={EmailEntryScreen} options={{ title: 'Sign In' }} />
         ) : (

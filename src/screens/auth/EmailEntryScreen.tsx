@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { ActivityIndicator, Button, StyleSheet, Text, TextInput } from 'react-native';
+import { StyleSheet, Text, TextInput } from 'react-native';
 import { signInWithEmail } from '../../lib/emailAuth';
 import { DismissKeyboardView } from '../../components/DismissKeyboardView';
+import { Button } from '../../components/Button';
+import { colors, radius, spacing, typography } from '../../theme/theme';
 
 export function EmailEntryScreen() {
   const [email, setEmail] = useState('');
@@ -31,6 +33,7 @@ export function EmailEntryScreen() {
       <TextInput
         style={styles.input}
         placeholder="you@example.com"
+        placeholderTextColor={colors.placeholder}
         keyboardType="email-address"
         autoCapitalize="none"
         autoCorrect={false}
@@ -41,14 +44,28 @@ export function EmailEntryScreen() {
         onChangeText={setEmail}
       />
       {error ? <Text style={styles.error}>{error}</Text> : null}
-      {loading ? <ActivityIndicator /> : <Button title="Continue" onPress={handleSubmit} />}
+      <Button title="Continue" onPress={handleSubmit} loading={loading} />
     </DismissKeyboardView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: 24, gap: 12 },
-  title: { fontSize: 22, fontWeight: '600', marginBottom: 8 },
-  input: { borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 12, fontSize: 16 },
-  error: { color: '#d33' },
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: spacing.xl,
+    gap: spacing.md,
+    backgroundColor: colors.background,
+  },
+  title: { ...typography.title, marginBottom: spacing.sm, color: colors.text },
+  input: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    fontSize: 16,
+    color: colors.text,
+  },
+  error: { color: colors.danger },
 });
