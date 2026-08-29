@@ -58,12 +58,6 @@ export function FriendListScreen() {
   };
 
   const callFriend = (friend: Friend) => {
-    // if (!friend.phone_number) return;
-    if (Platform.OS === 'web') {
-      // Browsers have no dialer to hand a tel: link to - show the number instead.
-      Alert.alert(friend.display_name ?? 'Friend', friend.phone_number ?? 'No phone number on file');
-      return;
-    }
     Linking.openURL(`tel:${friend.phone_number}`);
   };
 
